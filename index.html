@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ClipFlow V4 — Creator AI Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2216%22 font-size=%2220%22>⚡</text></svg>">
+<meta name="description" content="Analyze your short-form content, generate better hooks and captions, and diagnose reach signals. Browser-only demo." />
+<style>
+:root{--bg:#070914;--card:#0e1524;--soft:#151f31;--line:#27344a;--text:#f8fafc;--muted:#94a3b8;--p:#8b5cf6;--c:#06b6d4}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(circle at 10% 0%,#6d28d933,transparent 32%),radial-gradient(circle at 90% 10%,#0891b233,transparent 28%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 60px}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900}
+.logo span{color:#a78bfa}
+.pro{font-size:11px;color:#cbd5e1;border:1px solid var(--line);padding:8px 11px;border-radius:99px}
+.hero{text-align:center;padding:65px 0 25px}
+.hero h1{font-size:clamp(39px,8vw,76px);line-height:.94;letter-spacing:-4px;margin:0}
+.hero h1 span{background:linear-gradient(90deg,#a78bfa,#22d3ee);color:transparent;background-clip:text}
+.hero p{max-width:700px;color:var(--muted);line-height:1.6;margin:20px auto 28px}
+.tabs{display:flex;justify-content:center;gap:8px;margin-bottom:13px}
+.tab{background:var(--soft);border:1px solid var(--line);padding:10px 14px;border-radius:10px;color:#cbd5e1;cursor:pointer;font-weight:700;font-size:13px}
+.tab.active{background:#6d4bd8;color:white}
+.search{max-width:790px;margin:auto;display:flex;gap:8px;padding:7px;background:#0d1421e8;border:1px solid #29364c;border-radius:17px;align-items:center}
+.search input[type="text"]{flex:1;min-width:0;padding:12px 14px;background:transparent;border:0;outline:0;color:#fff;font-size:15px}
+.file-wrap{display:flex;gap:8px;align-items:center;width:100%}
+.file-label{flex:1;background:var(--card);border-radius:12px;padding:10px 12px;border:1px solid var(--line);color:#cbd5e1;font-size:14px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;color:#fff}
+.primary{background:linear-gradient(135deg,var(--p),#6366f1)}
+.secondary{background:var(--soft);border:1px solid var(--line)}
+#upload{display:none}
+#error{display:none;color:#fda4af;margin:12px;font-size:13px}
+.panel{display:none;max-width:900px;margin:25px auto 0}
+.preview{height:250px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#090e18;position:relative;display:flex;align-items:center;justify-content:center}
+.preview img, .preview video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover;display:block}
+.preview .empty{height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:14px;padding:12px;text-align:center}
+.play{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;font-size:22px;cursor:pointer;display:flex}
+.play[aria-pressed="true"]{background:#22c55e;color:#fff}
+.scorebox{margin-top:15px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center}.top b{font-size:32px}
+.bar{height:9px;background:#202b3e;border-radius:99px;overflow:hidden;margin-top:13px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .8s}
+.verdict{color:var(--muted);font-size:13px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.box h3{margin:0 0 13px}
+.item{padding:12px;border-radius:11px;background:#101a2a;margin:8px 0;color:#cbd5e1;font-size:13px;line-height:1.45}
+.good{border-left:3px solid #22c55e}
+.bad{border-left:3px solid #ef4444}
+.hook{border-left:3px solid #a78bfa}
+.caption{border-left:3px solid #22d3ee;position:relative;padding-right:55px}
+.copy{position:absolute;right:8px;top:8px;padding:7px 9px;background:#243044;border:0;color:#fff;border-radius:8px;font-size:11px;cursor:pointer}
+.plan{margin-top:16px;background:linear-gradient(135deg,#15102b,#0d2130);border:1px solid #40336a;border-radius:18px;padding:22px}
+.plan h3{margin:0 0 7px}
+.price{font-size:28px;font-weight:900}
+.small{color:var(--muted);font-size:12px;line-height:1.6}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:40px}
+.feature{padding:20px;border:1px solid var(--line);background:#0b111d;border-radius:16px}
+.feature b{font-size:15px}
+.feature p{color:var(--muted);font-size:13px;line-height:1.5}
+.note{text-align:center;color:#64748b;font-size:11px;line-height:1.6;margin:35px auto 0;max-width:780px}
+.toast{position:fixed;right:16px;bottom:18px;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;border:1px solid #29364c;display:none}
+.visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+@media(max-width:700px){.hero{padding-top:50px}.search{flex-direction:column;padding:8px;border:0;background:transparent;align-items:stretch}.search input[type="text"]{background:var(--card);border:1px solid var(--line);border-radius:12px}.search button{height:48px}.grid,.features{grid-template-columns:1fr}.preview{height:190px}.top b{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="logo">Clip<span>Flow</span> ⚡</div>
+    <div class="pro" aria-hidden="true">CREATOR AI · V4</div>
+  </div>
+
+  <section class="hero" aria-labelledby="hero-heading">
+    <h1 id="hero-heading">Make better clips.<br><span>Not fake promises.</span></h1>
+    <p>Analyze your short-form content, generate stronger hooks and captions, and find the biggest reasons your reach could rise or fall.</p>
+
+    <div class="tabs" role="tablist" aria-label="Input mode">
+      <button id="tab-link" class="tab active" role="tab" aria-selected="true" aria-controls="linkMode" onclick="setMode('link',this)">🔗 Link</button>
+      <button id="tab-upload" class="tab" role="tab" aria-selected="false" aria-controls="uploadMode" onclick="setMode('upload',this)">🎬 Upload</button>
+    </div>
+
+    <div id="linkMode" class="search" role="tabpanel" aria-labelledby="tab-link">
+      <input id="url" type="text" inputmode="url" placeholder="Paste YouTube / Instagram link…" aria-label="Paste YouTube or Instagram link" />
+      <button class="btn primary" onclick="analyze()" aria-label="Analyze link">Analyze</button>
+    </div>
+
+    <div id="uploadMode" class="search" style="display:none" role="tabpanel" aria-labelledby="tab-upload" aria-hidden="true">
+      <label for="upload" class="file-label" id="fileLabel">Choose a video file or drag and drop</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="upload" type="file" accept="video/*" aria-describedby="fileLabel" />
+        <button class="btn primary" onclick="analyzeUpload()" aria-label="Analyze uploaded video">Analyze Video</button>
+      </div>
+    </div>
+
+    <div id="error" role="alert" aria-live="polite"></div>
+  </section>
+
+  <section id="panel" class="panel" aria-live="polite">
+    <div class="preview" id="preview">
+      <div id="empty" class="empty">Preview appears here</div>
+      <img id="thumb" alt="" hidden />
+      <video id="video" controlsplaysinline hidden></video>
+      <button id="play" class="play" role="button" aria-pressed="false" aria-label="Play video">▶</button>
+    </div>
+
+    <div class="scorebox" aria-labelledby="score-heading">
+      <div class="top"><span id="score-label">Viral Potential</span><b><span id="score">0</span>/100</b></div>
+      <div class="bar" aria-hidden="true"><div id="fill" class="fill"></div></div>
+      <div id="verdict" class="verdict"></div>
+    </div>
+
+    <div class="grid" aria-hidden="false">
+      <div class="box"><h3>📈 Why reach could increase</h3><div id="ups"></div></div>
+      <div class="box"><h3>📉 Why reach could drop</h3><div id="downs"></div></div>
+      <div class="box"><h3>🪝 Better hooks</h3><div id="hooks"></div></div>
+      <div class="box"><h3>🔥 Caption ideas</h3><div id="captions"></div></div>
+    </div>
+
+    <div class="plan">
+      <h3>💰 Creator Pro idea</h3>
+      <div class="price">₹149<span class="small"> / month</span></div>
+      <p class="small">Free: 3 analyses/day · Pro: unlimited analyses, saved projects, more hook/caption generations and advanced creator reports.</p>
+      <button class="btn primary" onclick="alert('Payment system is not connected yet. Add Razorpay/Stripe or another payment provider before launch.')">Get Pro</button>
+    </div>
+  </section>
+
+  <div class="features" aria-hidden="false">
+    <div class="feature"><b>🧠 Hook Engine</b><p>Generates curiosity, payoff, controversy and story-style opening options.</p></div>
+    <div class="feature"><b>🎯 Reach Diagnosis</b><p>Separates likely retention/shareability problems from things a URL alone cannot prove.</p></div>
+    <div class="feature"><b>💳 Monetization Ready</b><p>Freemium structure is included so you can later connect payments and accounts.</p></div>
+  </div>
+
+  <p class="note">Important: this browser-only demo cannot honestly inspect private analytics, watch time, audience retention or live platform trends. The score is a heuristic. A production AI version needs a backend and approved APIs/model access. Do not promise users that a score guarantees views.</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* State */
+let current = '';
+/* Elements */
+const panel = document.getElementById('panel');
+const urlInput = document.getElementById('url');
+const errorEl = document.getElementById('error');
+const thumb = document.getElementById('thumb');
+const video = document.getElementById('video');
+const playBtn = document.getElementById('play');
+const empty = document.getElementById('empty');
+const scoreEl = document.getElementById('score');
+const fillEl = document.getElementById('fill');
+const verdictEl = document.getElementById('verdict');
+const upsEl = document.getElementById('ups');
+const downsEl = document.getElementById('downs');
+const hooksEl = document.getElementById('hooks');
+const captionsEl = document.getElementById('captions');
+const toast = document.getElementById('toast');
+const uploadInput = document.getElementById('upload');
+const fileLabel = document.querySelector('.file-label');
+
+/* Mode switching with accessibility updates */
+function setMode(mode, el) {
+  document.querySelectorAll('.tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected','false') });
+  el.classList.add('active'); el.setAttribute('aria-selected','true');
+  const linkMode = document.getElementById('linkMode');
+  const uploadMode = document.getElementById('uploadMode');
+  if (mode === 'link') {
+    linkMode.style.display = 'flex'; linkMode.setAttribute('aria-hidden','false');
+    uploadMode.style.display = 'none'; uploadMode.setAttribute('aria-hidden','true');
+  } else {
+    linkMode.style.display = 'none'; linkMode.setAttribute('aria-hidden','true');
+    uploadMode.style.display = 'flex'; uploadMode.setAttribute('aria-hidden','false');
+  }
+  panel.style.display='none';
+}
+
+/* Basic validation and analysis entrypoints */
+function analyze() {
+  const raw = urlInput.value.trim();
+  if (!raw) return showError('Paste a YouTube or Instagram URL first.');
+  let u;
+  try { u = new URL(raw); } catch (e) { return showError('Please paste a valid YouTube or Instagram URL.'); }
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  let platform = '', id = '';
+  if (['youtube.com','m.youtube.com','youtu.be'].includes(host)) { platform = 'YouTube'; id = getYT(u); }
+  else if (host === 'instagram.com' || host.endsWith('.instagram.com')) { platform = 'Instagram'; }
+  else return showError('Only YouTube and Instagram are supported.');
+  current = u.href;
+  // show preview if YouTube id available
+  render(platform, id, current);
+}
+
+function analyzeUpload() {
+  const f = uploadInput.files[0];
+  if (!f) return showError('Choose a video first.');
+  current = f.name;
+  render('Uploaded video', '', f.name, f);
+}
+
+/* Render the panel and populate heuristics */
+function render(platform, id, url, file) {
+  hideError();
+  panel.style.display = 'block';
+
+  // preview logic
+  empty.style.display = 'none';
+  thumb.hidden = true;
+  video.hidden = true;
+  playBtn.style.display = 'none';
+  playBtn.setAttribute('aria-pressed','false');
+
+  if (id) {
+    thumb.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+    thumb.alt = `${platform} thumbnail`;
+    thumb.hidden = false;
+    playBtn.style.display = 'flex';
+    playBtn.addEventListener('click', () => { window.open(url, '_blank'); });
+  } else if (file && file instanceof File) {
+    // local video preview
+    const urlObj = URL.createObjectURL(file);
+    video.src = urlObj;
+    video.hidden = false;
+    playBtn.style.display = 'flex';
+    playBtn.textContent = '▶';
+    playBtn.onclick = () => {
+      if (video.paused) { video.play(); playBtn.setAttribute('aria-pressed','true'); playBtn.textContent = '❚❚'; }
+      else { video.pause(); playBtn.setAttribute('aria-pressed','false'); playBtn.textContent = '▶'; }
+    };
+    video.onplay = () => { playBtn.setAttribute('aria-pressed','true'); playBtn.textContent = '❚❚'; };
+    video.onpause = () => { playBtn.setAttribute('aria-pressed','false'); playBtn.textContent = '▶'; };
+    video.onended = () => { playBtn.setAttribute('aria-pressed','false'); playBtn.textContent = '▶'; };
+  } else {
+    empty.style.display = 'flex';
+  }
+
+  // heuristic score (same simple heuristic as original, with improved boundaries)
+  let s = platform === 'YouTube' ? 72 : 68;
+  if (/shorts|reel/i.test(url)) s += 7;
+  if (String(url).length < 100) s += 4;
+  s = Math.min(94, s);
+
+  scoreEl.textContent = s;
+  fillEl.style.width = s + '%';
+  verdictEl.textContent = s >= 80 ? 'Strong packaging potential. Actual reach still depends on retention, satisfaction and distribution.' : s >= 65 ? 'Good starting structure. Improve the opening and payoff.' : 'Weak signals from the limited data available. Test a stronger hook and tighter edit.';
+
+  const ups = [
+    'Clear short-form format can help mobile discovery.',
+    'A strong first-frame promise can improve stopping power.',
+    'Surprise, usefulness or emotion can increase sharing.'
+  ];
+  const downs = [
+    'Slow intro or delayed payoff can cause early swipes.',
+    'Generic caption/title gives viewers little reason to care.',
+    'The score cannot see your actual retention, so low watch time may be hidden.'
+  ];
+  const hooks = [
+    '“Wait—watch what happens when…”',
+    '“I wish I knew this before I started…”',
+    '“Most people get this completely wrong.”',
+    '“You have 3 seconds to understand this…”',
+    '“Nobody tells you this part…”'
+  ];
+  const caps = [
+    'The part nobody talks about 👀',
+    'Would you have noticed this?',
+    'Save this for later. 🔥',
+    'This changed the whole game.',
+    'Watch till the end—you’ll see why.'
+  ];
+
+  fillList('ups', ups, 'good');
+  fillList('downs', downs, 'bad');
+  fillList('hooks', hooks, 'hook');
+  fillList('captions', caps, 'caption');
+}
+
+/* Fill helper adds copy buttons with accessible labels and a small toast */
+function fillList(id, arr, cls) {
+  const el = document.getElementById(id);
+  el.innerHTML = arr.map((x, i) => {
+    if (cls === 'caption') {
+      return `<div class="item ${cls}">${escapeHtml(x)}<button class="copy" data-text="${encodeURIComponent(x)}" aria-label="Copy caption ${i+1}">COPY</button></div>`;
+    }
+    return `<div class="item ${cls}">${escapeHtml(x)}</div>`;
+  }).join('');
+  // wire copy buttons
+  el.querySelectorAll('.copy').forEach(btn => {
+    btn.onclick = (e) => {
+      const txt = decodeURIComponent(btn.getAttribute('data-text'));
+      navigator.clipboard?.writeText(txt).then(() => showToast('Copied to clipboard')).catch(()=>showToast('Could not copy'));
+    };
+  });
+}
+
+/* Utility: show/hide error */
+function showError(t) { errorEl.textContent = t; errorEl.style.display = 'block'; errorEl.setAttribute('aria-hidden','false'); panel.style.display='none'; }
+function hideError() { errorEl.textContent = ''; errorEl.style.display = 'none'; errorEl.setAttribute('aria-hidden','true'); }
+
+/* Small toast for feedback */
+let toastTimer = null;
+function showToast(msg){
+  toast.textContent = msg; toast.style.display = 'block';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toast.style.display='none'; }, 2200);
+}
+
+/* Extract YouTube ID robustly */
+function getYT(u){
+  const host = u.hostname || '';
+  if (host.includes('youtu.be')) return u.pathname.split('/')[1] || '';
+  if (u.searchParams.get('v')) return u.searchParams.get('v');
+  const p = u.pathname.split('/').filter(Boolean);
+  const shortsIdx = p.indexOf('shorts');
+  if (shortsIdx >= 0) return p[shortsIdx + 1] || '';
+  const embedIdx = p.indexOf('embed');
+  if (embedIdx >= 0) return p[embedIdx + 1] || '';
+  return '';
+}
+
+/* Helpers */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* Drag & drop support for upload area */
+const preview = document.getElementById('preview');
+['dragenter','dragover'].forEach(ev => {
+  preview.addEventListener(ev,(e)=>{e.preventDefault();preview.style.outline='2px dashed rgba(167,139,250,0.4)';});
+});
+['dragleave','drop'].forEach(ev => {
+  preview.addEventListener(ev,(e)=>{e.preventDefault();preview.style.outline='none';});
+});
+preview.addEventListener('drop', (e) => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type.startsWith('video/')) {
+    uploadInput.files = e.dataTransfer.files;
+    fileLabel.textContent = f.name;
+    analyzeUpload();
+    setMode('upload', document.getElementById('tab-upload'));
+  } else {
+    showToast('Drop a video file.');
+  }
+});
+
+/* Small UI niceties */
+document.getElementById('url').addEventListener('keydown', e => { if (e.key === 'Enter') analyze(); });
+uploadInput.addEventListener('change', () => {
+  const f = uploadInput.files[0];
+  fileLabel.textContent = f ? f.name : 'Choose a video file or drag and drop';
+});
+
+/* Initial accessibility: hide upload panel content */
+document.getElementById('uploadMode').style.display='none';
+</script>
+</body>
+</html>
